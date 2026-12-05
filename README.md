@@ -17,11 +17,29 @@ The app captures the colours at the edges of the TV screen and sends them straig
 - 🐍 Python test and sync scripts for Mac/PC (`tools/`)
 
 ## Compatible hardware
-BLE controllers that use the ELK-BLEDOM protocol (service `FFF0`, characteristic `FFF3`). These are usually strips controlled with **duoCo Strip**, **Lotus Lantern** or similar `wl.smartled` / `shy.smartled` based apps.
+Works with Bluetooth strips that use the **ELK-BLEDOM** chip, which covers a large share of cheap Bluetooth strips. Details in [PROTOCOL.md](PROTOCOL.md).
 
-See [PROTOCOL.md](PROTOCOL.md) for details.
+### ✅ Works
+- Strips controlled with the **duoCo Strip** or **Lotus Lantern** apps (the duoCo protocol is identical to ELK-BLEDOM)
+- Bluetooth names usually starting with `ELK-BLEDOM`, `ELK~`, `LED LIGHT STRIP` or `XSL-`. Other names are possible too (for example `OC21`).
+- Powered by USB or a 12 V adapter; plain RGB or RGBIC
 
 > ⚠️ Even on RGBIC strips, these controllers don't accept per-LED colour commands. The whole strip shows one colour: the dominant colour of the screen.
+
+### ❓ May not work
+- Some `ELK-*` models encrypt certain commands (XOR). Şerit Senkron doesn't support this yet.
+- **Happy Lighting**: the app covers several chip families, so results vary.
+
+### ❌ Doesn't work
+- Other protocol families: **Triones / Happy Lighting, Magic Home, BanlanX**
+- **Govee, Philips Hue, Tuya / Smart Life** and Wi-Fi strips
+- IR-remote-only strips (no Bluetooth)
+- Strips that show up in the scan but don't react to commands are most likely using a different protocol.
+
+### How to check
+1. Look at the product listing: if it says **duoCo Strip** or **Lotus Lantern**, it's most likely compatible.
+2. Scan with **nRF Connect** on a phone: if the strip has service `FFF0` with characteristic `FFF3`, it's compatible.
+3. Most reliable: run `tools/oc21_test.py`. If red, green and blue light up, the TV app will work.
 
 ## Installation
 

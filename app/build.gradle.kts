@@ -11,14 +11,28 @@ android {
         applicationId = "com.canervural.seritsenkron"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // Sabit imza: her derleme (GitHub dahil) ayni anahtarla imzalanir, boylece
+    // "adb install -r" ile guncelleme calisir. Acik kaynak bir hobi uygulamasi icindir.
+    signingConfigs {
+        create("fixed") {
+            storeFile = file("serit-senkron.keystore")
+            storePassword = "seritsenkron"
+            keyAlias = "seritsenkron"
+            keyPassword = "seritsenkron"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("fixed")
+        }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("fixed")
         }
     }
     compileOptions {

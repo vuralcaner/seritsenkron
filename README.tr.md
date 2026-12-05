@@ -17,12 +17,29 @@ TV ekranının kenar renklerini yakalar ve şeride doğrudan Bluetooth LE ile g�
 - 🐍 Mac/PC için Python test ve senkron scriptleri (`tools/`)
 
 ## Uyumlu donanım
-ELK-BLEDOM protokolünü kullanan BLE kontrolcüler (servis `FFF0`, karakteristik `FFF3`). Genelde şu uygulamalarla kontrol edilen şeritler bu gruba giriyor:
-**duoCo Strip**, **Lotus Lantern**, ve benzeri `wl.smartled` / `shy.smartled` tabanlı uygulamalar.
+**ELK-BLEDOM** çipini kullanan Bluetooth şeritlerle çalışır. Ucuz Bluetooth şeritlerin büyük kısmı bu gruba giriyor. Ayrıntılar için [PROTOCOL.tr.md](PROTOCOL.tr.md) dosyasına bakabilirsin.
 
-Ayrıntılar için [PROTOCOL.tr.md](PROTOCOL.tr.md) dosyasına bakabilirsin.
+### ✅ Çalışanlar
+- **duoCo Strip** veya **Lotus Lantern** uygulamasıyla kontrol edilen şeritler (duoCo protokolü ELK-BLEDOM ile aynı)
+- Bluetooth adı genelde `ELK-BLEDOM`, `ELK~`, `LED LIGHT STRIP` veya `XSL-` ile başlar. Farklı isimle görünenler de olabilir (örneğin `OC21`).
+- USB veya 12 V adaptörle beslenmesi, düz RGB ya da RGBIC olması fark etmez.
 
 > ⚠️ RGBIC şeritlerde bile bu kontrolcüler LED başına renk komutu kabul etmiyor. Bu yüzden bütün şerit tek renk yanar (ekranın baskın rengi).
+
+### ❓ Belki çalışmaz
+- Bazı `ELK-*` modeller bazı komutları şifreliyor (XOR). Şerit Senkron şu an bunu desteklemiyor.
+- **Happy Lighting**: Bu uygulama birden fazla çip türünü kapsıyor, sonuç değişebiliyor.
+
+### ❌ Çalışmayanlar
+- Farklı protokol aileleri: **Triones / Happy Lighting, Magic Home, BanlanX**
+- **Govee, Philips Hue, Tuya / Smart Life** ve Wi-Fi şeritler
+- Sadece IR kumandalı şeritler (Bluetooth'u yok)
+- Taramada görünüp komutlara tepki vermeyen şerit büyük ihtimalle farklı bir protokol kullanıyordur.
+
+### Nasıl kontrol edilir
+1. Ürün açıklamasına bak: **duoCo Strip** veya **Lotus Lantern** yazıyorsa büyük ihtimalle uyumludur.
+2. Telefonda **nRF Connect** ile tara: Şeritte `FFF0` servisi ve altında `FFF3` görünüyorsa uyumludur.
+3. En kesini: `tools/oc21_test.py` ile dene. Kırmızı, yeşil ve mavi yanıyorsa TV uygulaması da çalışır.
 
 ## Kurulum
 
