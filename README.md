@@ -1,74 +1,78 @@
 # Şerit Senkron
 
-Ucuz Bluetooth LED şeritleri **Android / Google TV için ekran senkronlu arka ışığa** çeviren uygulama. Ek donanım gerekmiyor.
+🇬🇧 **English** · 🇹🇷 [Türkçe](README.tr.md)
 
-TV ekranının kenar renklerini yakalar ve şeride doğrudan Bluetooth LE ile gönderir. Telefon, hub ya da bulut kullanmaz.
+Turns a cheap Bluetooth LED strip into **screen-synced bias lighting for Android / Google TV**. No extra hardware needed.
 
-> TCL C738 (Google TV) ve duoCo Strip uygulamasıyla çalışan bir RGBIC USB şerit (OC21 kontrolcü) ile geliştirildi ve test edildi.
+The app captures the colours at the edges of the TV screen and sends them straight to the strip over Bluetooth LE. No phone, hub or cloud is involved.
 
-## Özellikler
-- 📺 Ekranın kenar renklerini 20 FPS'te şeride yansıtır. Yumuşak geçiş yapar, renkleri canlandırır, karanlık sahnede söner.
-- 🔆 Kumandayla ayarlanan parlaklık (%50–%300)
-- ⚡ TV açılınca otomatik başlar. TV kapanınca şerit söner, açılınca yanar.
-- 🟩 Korumalı video katmanından gelen "boş yeşil" kareleri ayıklar, şerit yeşile boyanmaz.
-- 🎮 Tamamen kumandayla kullanılabilen TV arayüzü
-- 🐍 Mac/PC için Python test ve senkron scriptleri (`tools/`)
+> Built and tested on a TCL C738 (Google TV) with a USB RGBIC strip (OC21 controller) that pairs with the duoCo Strip app.
 
-## Uyumlu donanım
-ELK-BLEDOM protokolünü kullanan BLE kontrolcüler (servis `FFF0`, karakteristik `FFF3`). Genelde şu uygulamalarla kontrol edilen şeritler bu gruba giriyor:
-**duoCo Strip**, **Lotus Lantern**, ve benzeri `wl.smartled` / `shy.smartled` tabanlı uygulamalar.
+## Features
+- 📺 Mirrors the screen's edge colour to the strip at 20 FPS, with smooth transitions and a saturation boost. Goes dark in dark scenes.
+- 🔆 Brightness adjustable with the remote (50–300 %)
+- ⚡ Starts automatically when the TV turns on. The strip switches off with the TV and back on when it wakes.
+- 🟩 Filters out the "empty green" frames that come from protected video layers, so the strip doesn't turn green.
+- 🎮 TV interface that works fully with the remote (D-pad)
+- 🐍 Python test and sync scripts for Mac/PC (`tools/`)
 
-Ayrıntılar için [PROTOCOL.md](PROTOCOL.md) dosyasına bakabilirsin.
+## Compatible hardware
+BLE controllers that use the ELK-BLEDOM protocol (service `FFF0`, characteristic `FFF3`). These are usually strips controlled with **duoCo Strip**, **Lotus Lantern** or similar `wl.smartled` / `shy.smartled` based apps.
 
-> ⚠️ RGBIC şeritlerde bile bu kontrolcüler LED başına renk komutu kabul etmiyor. Bu yüzden bütün şerit tek renk yanar (ekranın baskın rengi).
+See [PROTOCOL.md](PROTOCOL.md) for details.
 
-## Kurulum
+> ⚠️ Even on RGBIC strips, these controllers don't accept per-LED colour commands. The whole strip shows one colour: the dominant colour of the screen.
 
-### 1. APK'yı indir
-[Releases](../../releases) sayfasından son `serit-senkron.apk` dosyasını indir.
-(Ya da kendin derle: Android Studio > Build > Build APK(s).)
+## Installation
 
-### 2. TV'ye kur
-TV'de geliştirici seçeneklerini açman gerekiyor: Ayarlar > Sistem > Hakkında > *Android TV OS derlemesi* satırına 7 kez tıkla. Ardından **USB hata ayıklama**'yı aç.
+### 1. Download the APK
+Get the latest `serit-senkron.apk` from the [Releases](../../releases) page.
+(Or build it yourself: Android Studio > Build > Build APK(s).)
+
+### 2. Install on the TV
+Enable developer options on the TV: Settings > System > About > click *Android TV OS build* 7 times. Then turn on **USB debugging**.
 
 ```bash
 adb connect TV_IP:5555
 adb install -r serit-senkron.apk
 ```
 
-### 3. Ekran yakalama izni (tek seferlik)
-Android bu izni uygulamaların kendi kendine açmasına izin vermiyor. Bir kere adb ile aç:
+### 3. Screen capture permission (one time)
+Android doesn't let apps grant this permission to themselves. Allow it once with adb:
 ```bash
 adb shell appops set com.canervural.seritsenkron PROJECT_MEDIA allow
 ```
-Bu izin olmadan da çalışır, ama her başlatmada onay penceresi çıkar.
+The app also works without it, but a consent dialog appears every time capture starts.
 
-Diğer iki izni uygulamadaki **İzinler** butonundan açabilirsin: *arka plandan açılma* ve *bekleme modunda açık kalma*. TV'nde bu ayar ekranları yoksa adb ile de açılabilir:
+The other two permissions, *start from background* and *stay alive in standby*, can be opened from the **İzinler** (Permissions) button in the app. If your TV lacks those settings screens, use adb:
 ```bash
 adb shell appops set com.canervural.seritsenkron SYSTEM_ALERT_WINDOW allow
 adb shell dumpsys deviceidle whitelist +com.canervural.seritsenkron
 ```
 
-### 4. Kullan
-1. Telefondaki şerit uygulamasını kapat. Şerit aynı anda tek cihaza bağlanabiliyor.
-2. **1. Şeridi bul** butonuna bas ve listeden şeridi seç.
-3. **2. Senkronu başlat** butonuna bas. Sonra uygulamadan çıkıp istediğin içeriği izleyebilirsin.
+### 4. Use
+1. Close the strip's phone app. The controller accepts only one connection at a time.
+2. Press **1. Şeridi bul** (Find strip) and pick your strip from the list.
+3. Press **2. Senkronu başlat** (Start sync). You can then leave the app and watch anything.
 
-## Bilinen sınırlar
-- **DRM'li içerik** (Netflix, Disney+ vb.) yakalanamaz.
-- **YouTube:** Bazı video formatları (genelde 4K / VP9 / AV1) TV'nin donanım video katmanında oynatılıyor ve yakalanamıyor. SmartTube gibi bir istemcide **AVC (H.264), 1080p** seçmek çoğu zaman sorunu çözüyor.
-- TV üreticisinin bellek yöneticisi uzun beklemelerde uygulamayı kapatabilir. Öyle olursa TV açılınca otomatik başlatma devreye girer.
+> The app's interface is in Turkish.
 
-## Mac / PC araçları
+## Known limitations
+- **DRM-protected content** (Netflix, Disney+ etc.) can't be captured.
+- **YouTube:** some video formats (usually 4K / VP9 / AV1) play on the TV's hardware video layer and can't be captured. In a client such as SmartTube, choosing **AVC (H.264), 1080p** usually fixes this.
+- The TV maker's memory manager may kill the app during long standby. If that happens, auto-start brings it back when the TV turns on.
+
+## Mac / PC tools
 ```bash
 pip3 install bleak mss pillow
-python3 tools/oc21_test.py   # şeridi bul, protokolü dene
-python3 tools/oc21_sync.py   # bilgisayar ekranını şeride yansıt
+python3 tools/oc21_test.py   # find the strip, try the protocol
+python3 tools/oc21_sync.py   # mirror your computer screen to the strip
 ```
 
-## Yol haritası
-- [ ] ESP32 + WLED ile LED başına renk (gerçek bölgesel arka ışık)
-- [ ] Uygulama içinden renk/doygunluk/yumuşaklık ayarı
+## Roadmap
+- [ ] Per-LED colour with ESP32 + WLED (true zoned bias lighting)
+- [ ] In-app colour / saturation / smoothing settings
+- [ ] English interface
 
-## Lisans
+## License
 MIT © 2026 Caner Vural

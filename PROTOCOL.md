@@ -1,34 +1,36 @@
-# OC21 / ELK-BLEDOM BLE protokolü
+# OC21 / ELK-BLEDOM BLE protocol
 
-Bu protokol bir OC21 kontrolcülü RGBIC şerit üzerinde test edildi. Şerit **duoCo Strip** uygulamasıyla (`wl.smartled.duoco.rgb`) kontrol ediliyordu.
+🇬🇧 **English** · 🇹🇷 [Türkçe](PROTOCOL.tr.md)
+
+Tested on an RGBIC strip with an OC21 controller, normally controlled by the **duoCo Strip** app (`wl.smartled.duoco.rgb`).
 
 ## GATT
 | | UUID |
 |---|---|
-| Servis | `0000fff0-0000-1000-8000-00805f9b34fb` |
-| Yazma karakteristiği | `0000fff3-0000-1000-8000-00805f9b34fb` |
+| Service | `0000fff0-0000-1000-8000-00805f9b34fb` |
+| Write characteristic | `0000fff3-0000-1000-8000-00805f9b34fb` |
 
-Komutlar *write without response* ile gönderilebilir. Kontrolcü aynı anda yalnızca **tek** bağlantı kabul eder.
+Commands can be sent as *write without response*. The controller accepts only **one** connection at a time.
 
-## Çerçeve
-Her komut 9 bayttır: `7E .. .. .. .. .. .. .. EF`
+## Frame
+Every command is 9 bytes: `7E .. .. .. .. .. .. .. EF`
 
-## Doğrulanmış komutlar
-| Komut | Bayt dizisi |
+## Verified commands
+| Command | Bytes |
 |---|---|
-| Aç | `7E 04 04 F0 00 01 FF 00 EF` |
-| Kapat | `7E 04 04 00 00 00 FF 00 EF` |
-| Renk (RGB) | `7E 00 05 03 RR GG BB 00 EF` |
-| Renk (alternatif) | `7E 07 05 03 RR GG BB 10 EF` |
-| Parlaklık (0–100) | `7E 04 01 LL 01 FF FF 00 EF` |
+| On | `7E 04 04 F0 00 01 FF 00 EF` |
+| Off | `7E 04 04 00 00 00 FF 00 EF` |
+| Colour (RGB) | `7E 00 05 03 RR GG BB 00 EF` |
+| Colour (alternative) | `7E 07 05 03 RR GG BB 10 EF` |
+| Brightness (0–100) | `7E 04 01 LL 01 FF FF 00 EF` |
 
-## Uygulamada görülen diğer komutlar (test edilmedi)
-| Komut | Bayt dizisi |
+## Other commands seen in the app (untested)
+| Command | Bytes |
 |---|---|
-| Sahne / dahili efekt | `7E 05 31 NN 07 FF FF 01 EF` |
-| LED sayısı ("symphony point") | `7E 07 21 LO HI 00 FF 00 EF` |
+| Scene / built-in effect | `7E 05 31 NN 07 FF FF 01 EF` |
+| LED count ("symphony point") | `7E 07 21 LO HI 00 FF 00 EF` |
 
-## LED başına renk
-Uygulamanın gönderdiği komutların hiçbiri tek tek LED'e ya da segmente renk aktarmıyor. RGBIC efektleri kontrolcünün içinde hazır duruyor ve uygulama sadece hangisinin oynatılacağını seçiyor. Bu yüzden ekran senkronu **tek renk** ile sınırlı.
+## Per-LED colour
+None of the commands the app sends carries colour for individual LEDs or segments. The RGBIC effects live inside the controller, and the app only picks which one to play. That's why screen sync is limited to **one colour**.
 
-Gerçek bölgesel arka ışık için kontrolcü yerine bir ESP32 (WLED) kullanılabilir.
+For true zoned bias lighting, the controller can be replaced with an ESP32 running WLED.
