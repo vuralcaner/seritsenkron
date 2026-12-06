@@ -208,9 +208,10 @@ class SyncService : Service() {
                 val pg = buf.get(i + 1).toInt() and 0xFF
                 val pb = buf.get(i + 2).toInt() and 0xFF
                 x++
-                // Korumali video katmani bos YUV olarak gelir = saf yesil (~0,135,0).
-                // Bu pikselleri hesaba katma.
-                if (pr < 16 && pb < 16 && pg in 100..160) continue
+                // Korumali / HDR video katmani bos YUV olarak gelir = saf yesil.
+                // SDR'de ~(0,135,0), HDR'de daha parlak (~0,255,0) olabiliyor.
+                // Kirmizi ve mavisi neredeyse sifir, yesili belirgin pikselleri say.
+                if (pr < 24 && pb < 24 && pg > 80) continue
                 sr += pr; sg += pg; sb += pb
                 n++
             }
